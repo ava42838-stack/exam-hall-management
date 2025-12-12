@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Home - Exam Hall Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 40px 20px 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+    }
+    body::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.18), transparent 60%);
+      pointer-events: none;
+    }
+    .container {
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 32px;
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      margin-top: 20px;
+      width: min(900px, 95%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin-bottom: 18px;
+      color: #fff;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    p {
+      font-size: 1.05em;
+      line-height: 1.7;
+      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    strong {
+      color: #a7f3d0;
+    }
+    #studentAllocationsSection {
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 24px;
+      border-radius: 20px;
+      margin-top: 35px;
+      width: min(1100px, 95%);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background-color: rgba(15, 23, 42, 0.35);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e0e7ff;
+      font-size: 0.95em;
+    }
+    th {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    tr:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    #no-allocations-msg {
+      margin-top: 20px;
+      font-size: 1.05em;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .message {
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fee2e2;
+    }
+    .message.error {
+      background: linear-gradient(135deg, #ff006e 0%, #e63946 100%);
+      border-color: #ff006e;
+      color: #fff;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+      color: #1e1b4b;
+      font-size: 1em;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 15px 30px rgba(250, 208, 196, 0.45);
+      font-weight: 600;
+    }
+    .btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(250, 208, 196, 0.6);
+    }
+    @media screen and (max-width: 768px) {
+      body {
+        padding: 30px 15px 50px;
+      }
+      .container, #studentAllocationsSection, #studentLoginForm {
+        width: 100%;
+      }
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+      thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+      }
+      tr {
+        margin-bottom: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        background-color: rgba(255, 255, 255, 0.08);
+      }
+      td {
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        padding-left: 50%;
+        text-align: right;
+      }
+      td:before {
+        position: absolute;
+        top: 0;
+        left: 6px;
+        width: 45%;
+        padding-right: 10px;
+        white-space: nowrap;
+        text-align: left;
+        font-weight: 600;
+        color: #a7f3d0;
+        content: attr(data-label);
+      }
+    }
+    .logout-btn {
+      background: linear-gradient(135deg, #ff006e 0%, #e63946 100%);
+      box-shadow: 0 4px 12px rgba(255, 0, 110, 0.3);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      color: white;
+      min-width: 100px;
+    }
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(255, 0, 110, 0.45);
+    }
+    .hall-ticket-btn {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    .hall-ticket-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.45);
+    }
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    #hallTicketModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    #hallTicketModal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hall-ticket-container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .ticket-student-photo {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 10px auto 15px auto;
+      display: block;
+      border: 3px solid #667eea;
+    }
+    .hall-ticket {
+      background: white;
+      border: 3px solid #667eea;
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: 20px;
+      page-break-after: always;
+    }
+    .ticket-header {
+      text-align: center;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    .ticket-header h2 {
+      color: #667eea;
+      margin: 0;
+      font-size: 24px;
+    }
+    .ticket-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ticket-field-label {
+      font-weight: 600;
+      color: #667eea;
+      width: 40%;
+    }
+    .ticket-field-value {
+      color: #1e293b;
+      width: 60%;
+      text-align: right;
+    }
+    .seat-number-box {
+      text-align: center;
+      background: #f0f4ff;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    .ticket-instructions {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+    .ticket-instructions h4 {
+      margin: 0 0 10px 0;
+      color: #667eea;
+    }
+    .ticket-instructions ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #475569;
+      font-size: 13px;
+    }
+    .ticket-instructions li {
+      margin-bottom: 5px;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .modal-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+    .print-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+    }
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .close-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+    }
+    .close-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    /* New styles for Contact Us button and Modal */
+    .contact-btn {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); /* Green */
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    .contact-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(76, 175, 80, 0.45);
+    }
+    #contactModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    #contactModal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .contact-form-container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .contact-form-container h3 {
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 20px;
+      color: #1e293b;
+      text-align: center;
+    }
+    .contact-form-container label {
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .contact-form-container input[type="text"],
+    .contact-form-container input[type="email"],
+    .contact-form-container textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: #fff;
+      resize: vertical;
+    }
+    .contact-form-container input:focus,
+    .contact-form-container textarea:focus {
+      outline: none;
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+      transform: translateY(-2px);
+    }
+    .contact-form-container button[type="submit"] {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 10px;
+      box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+    }
+    .contact-form-container button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(76, 175, 80, 0.45);
+    }
+    .contact-form-container .close-contact-modal-btn {
+      background: #e0e0e0;
+      color: #333;
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+    .contact-form-container .close-contact-modal-btn:hover {
+      background: #d0d0d0;
+      transform: translateY(-2px);
+    }
+
+    /* Contact Us Modal Styles */
+    #contactUsModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1050;
+      overflow-y: auto;
+      padding: 20px;
+      justify-content: center;
+      align-items: center;
+    }
+    #contactUsModal.active {
+      display: flex;
+    }
+    .contact-modal-content {
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 30px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      position: relative;
+      color: #1e293b;
+    }
+    .contact-modal-content h3 {
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      color: #667eea;
+      margin-bottom: 25px;
+    }
+    .contact-modal-content label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #475569;
+      font-size: 14px;
+    }
+    .contact-modal-content input[type="text"],
+    .contact-modal-content input[type="email"],
+    .contact-modal-content textarea {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: #fdfdfd;
+    }
+    .contact-modal-content input:focus,
+    .contact-modal-content textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+      transform: translateY(-2px);
+    }
+    .contact-modal-content textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .contact-submit-btn {
+      background: linear-gradient(135deg, #06ffa5 0%, #06d6a0 100%);
+      color: #065f46;
+      padding: 14px 25px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      width: 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(6, 214, 160, 0.35);
+    }
+    .contact-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(6, 214, 160, 0.5);
+    }
+    .contact-cancel-btn {
+      background: #e0e0e0;
+      color: #555;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      width: 100%;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+    }
+    .contact-cancel-btn:hover {
+      background: #d0d0d0;
+      transform: translateY(-1px);
+    }
+    .contact-us-btn {
+      background: linear-gradient(135deg, #3a86ff 0%, #2563eb 100%);
+      box-shadow: 0 4px 12px rgba(58, 134, 255, 0.3);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    .contact-us-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(58, 134, 255, 0.45);
+    }
+    @media print {
+      #hallTicketModal .modal-buttons {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN FORM MOVED TO TOP BODY -->
+  <form id="studentLoginForm" style="margin-bottom: 25px; width: min(900px, 95%);">
+    <div style="margin-bottom: 15px;">
+      <label for="studentName" style="display: block; margin-bottom: 5px; font-weight: bold;">Student Name:</label>
+      <input type="text" id="studentName" name="studentName" required 
+             style="width: 100%; padding: 12px; border-radius: 8px; border: none;">
+    </div>
+
+    <div style="margin-bottom: 15px;">
+      <label for="studentId" style="display: block; margin-bottom: 5px; font-weight: bold;">Student ID:</label>
+      <input type="text" id="studentId" name="studentId" required 
+             style="width: calc(100% - 22px); padding: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: rgba(255, 255, 255, 0.8); color: #333;">
+    </div>
+
+    <button type="submit" 
+            style="background-color: #28a745; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; transition: background-color 0.3s ease;">
+      Submit
+    </button>
+    <button id="logoutBtn" type="button" class="logout-btn"
+            style="display: none;">
+      Logout
+    </button>
+  </form>
+
+  <!-- STUDENT INFO CONTAINER (NO FORM INSIDE NOW) -->
+  <div class="container" id="studentInfoContainer">
+    <h1 id="welcomeMessage">Welcome, Student!</h1>
+    <p><strong>Name:</strong> <span id="studentNameDisplay"></span></p>
+    <p><strong>Student ID:</strong> <span id="studentIdDisplay"></span></p>
+    <p class="student-photo-container">
+      <strong>Photo:</strong>
+      <img id="studentPhotoDisplay" src="" alt="Student Photo"
+           style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-top: 10px; display: none;">
+    </p>
+    <p id="loginPrompt" style="display: none;">Please log in to view your allocations.</p>
+  </div>
+
+  <div id="studentAllocationsSection" style="display: none; margin-top: 30px;">
+    <h1>My Allocations</h1>
+    <div class="button-group">
+      <button id="hallTicketBtn" class="hall-ticket-btn">📋 Generate Hall Ticket</button>
+      <button id="contactUsBtn" class="contact-us-btn">✉️ Contact Us</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Student ID</th>
+          <th>Semester</th>
+          <th>Branch</th>
+          <th>Course</th>
+          <th>Subject</th>
+          <th>Room Name</th>
+          <th>Room Floor</th>
+          <th>Seat Number</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+        </tr>
+      </thead>
+      <tbody id="studentAllocationsTableBody"></tbody>
+    </table>
+    <p id="no-allocations-msg" style="display: none;">No allocations found for your ID.</p>
+  </div>
+
+  <!-- Hall Ticket Modal -->
+  <div id="hallTicketModal">
+    <div class="hall-ticket-container">
+      <div id="hallTicketsContent"></div>
+      <div class="modal-buttons">
+        <button class="print-btn" onclick="window.print()">🖨️ Print</button>
+        <button class="close-btn" onclick="closeHallTicketModal()">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Us Modal -->
+  <div id="contactUsModal">
+    <div class="contact-modal-content">
+      <h3>Contact Us</h3>
+      <form id="contactUsForm">
+        <label for="contactStudentName">Your Name:</label>
+        <input type="text" id="contactStudentName" name="studentName" readonly required>
+
+        <label for="contactStudentID">Your Student ID:</label>
+        <input type="text" id="contactStudentID" name="studentID" readonly required>
+
+        <label for="contactStudentEmail">Your Email:</label>
+        <input type="email" id="contactStudentEmail" name="studentEmail" required>
+
+        <label for="contactMessage">Message:</label>
+        <textarea id="contactMessage" name="message" rows="5" required></textarea>
+
+        <button type="submit" class="contact-submit-btn">Send Message</button>
+        <button type="button" class="contact-cancel-btn" onclick="closeContactUsModal()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function closeHallTicketModal() {
+      document.getElementById('hallTicketModal').classList.remove('active');
+    }
+
+    function openContactUsModal() {
+      const contactUsModal = document.getElementById('contactUsModal');
+      const currentUserString = sessionStorage.getItem('currentUser');
+      if (currentUserString) {
+        const currentUser = JSON.parse(currentUserString);
+        document.getElementById('contactStudentName').value = currentUser.name || '';
+        document.getElementById('contactStudentID').value = currentUser.id || '';
+        document.getElementById('contactStudentEmail').value = currentUser.email || ''; // Assuming email is in currentUser
+      }
+      contactUsModal.classList.add('active');
+    }
+
+    function closeContactUsModal() {
+      document.getElementById('contactUsModal').classList.remove('active');
+      document.getElementById('contactUsForm').reset(); // Reset form fields on close
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const studentAllocationsSection = document.getElementById('studentAllocationsSection');
+      const studentAllocationsTableBody = document.getElementById('studentAllocationsTableBody');
+      const noAllocationsMsg = document.getElementById('no-allocations-msg');
+      const welcomeMessage = document.getElementById('welcomeMessage');
+      const studentNameDisplay = document.getElementById('studentNameDisplay');
+      const studentIdDisplay = document.getElementById('studentIdDisplay');
+      const loginPrompt = document.getElementById('loginPrompt');
+      const studentInfoContainer = document.getElementById('studentInfoContainer');
+      const studentPhotoDisplay = document.getElementById('studentPhotoDisplay');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const studentLoginForm = document.getElementById('studentLoginForm');
+      const contactUsBtn = document.getElementById('contactUsBtn'); // Get the new button
+
+      const API_BASE_URL = 'http://127.0.0.1:5000'; // Your Flask backend URL
+
+      function showMessage(element, type, message) {
+        element.textContent = message;
+        element.style.color = (type === 'error') ? 'red' : 'green';
+        element.style.display = 'block';
+        setTimeout(() => element.style.display = 'none', 3000);
+      }
+
+      async function displayStudentAllocations(studentId) {
+        try {
+          const response = await fetch(`${API_BASE_URL}/student_allocations`);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const allStudentAllocations = await response.json();
+
+          const filteredAllocations = allStudentAllocations.filter(allocation => allocation.student_id === studentId);
+
+          studentAllocationsTableBody.innerHTML = '';
+          if (filteredAllocations.length === 0) {
+            noAllocationsMsg.style.display = 'block';
+            studentAllocationsTableBody.innerHTML = '<tr><td colspan="8">No allocations found for your ID.</td></tr>';
+          } else {
+            noAllocationsMsg.style.display = 'none';
+            filteredAllocations.forEach(a => {
+              const row = document.createElement('tr');
+              row.innerHTML = `
+                <td data-label="Student Name">${a.student_name || '-'}</td>
+                <td data-label="Student ID">${a.student_id || '-'}</td>
+                <td data-label="Semester">${a.student_semester || '-'}</td>
+                <td data-label="Branch">${a.student_branch || '-'}</td>
+                <td data-label="Course">${a.student_course || '-'}</td>
+                <td data-label="Subject">${a.subject || '-'}</td>
+                <td data-label="Room Name">${a.room_name || '-'}</td>
+                <td data-label="Room Floor">${a.room_floor || '-'}</td>
+                <td data-label="Seat Number">${a.seat_number || '-'}</td>
+                <td data-label="Start Time">${a.start_time || '-'}</td>
+                <td data-label="End Time">${a.end_time || '-'}</td>
+              `;
+              studentAllocationsTableBody.appendChild(row);
+            });
+          }
+          studentAllocationsSection.style.display = 'block';
+        } catch (error) {
+          console.error("Error fetching student allocations:", error);
+          showMessage(noAllocationsMsg, 'error', '❌ Failed to load your allocations.');
+          studentAllocationsSection.style.display = 'block';
+        }
+      }
+
+      // Check for logged-in user from sessionStorage
+      const currentUserString = sessionStorage.getItem('currentUser');
+      if (currentUserString) {
+        const currentUser = JSON.parse(currentUserString);
+        if (currentUser.type === 'student') {
+          welcomeMessage.textContent = `Welcome, ${currentUser.name}!`;
+          studentNameDisplay.textContent = currentUser.name;
+          studentIdDisplay.textContent = currentUser.id;
+          if (currentUser.photo) {
+            studentPhotoDisplay.src = currentUser.photo;
+            studentPhotoDisplay.style.display = 'block';
+          } else {
+            studentPhotoDisplay.style.display = 'none';
+          }
+          displayStudentAllocations(currentUser.id);
+          loginPrompt.style.display = 'none';
+          if (studentLoginForm) studentLoginForm.style.display = 'none';
+          if (logoutBtn) logoutBtn.style.display = 'inline-block';
+        } else {
+          welcomeMessage.textContent = 'Access Denied';
+          studentNameDisplay.textContent = '';
+          studentIdDisplay.textContent = '';
+          loginPrompt.textContent = 'You must log in as a student to view this page.';
+          loginPrompt.style.display = 'block';
+          studentAllocationsSection.style.display = 'none';
+          if (studentLoginForm) studentLoginForm.style.display = 'block';
+          if (logoutBtn) logoutBtn.style.display = 'none';
+        }
+      } else {
+        welcomeMessage.textContent = 'Hello!';
+        studentNameDisplay.textContent = '';
+        studentIdDisplay.textContent = '';
+        loginPrompt.textContent = 'Please log in to view your allocations.';
+        loginPrompt.style.display = 'block';
+        studentAllocationsSection.style.display = 'none';
+        if (studentLoginForm) studentLoginForm.style.display = 'block';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+      }
+
+      // Handle student login form submission
+      if (studentLoginForm) {
+        studentLoginForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+
+          const studentName = document.getElementById('studentName').value;
+          const studentId = document.getElementById('studentId').value;
+
+          if (studentName && studentId) {
+            try {
+              const studentResponse = await fetch(`${API_BASE_URL}/students/${studentId}`);
+              if (!studentResponse.ok) {
+                throw new Error(`Failed to fetch student details: ${studentResponse.status}`);
+              }
+              const studentData = await studentResponse.json();
+
+              const currentUser = {
+                name: studentData.name || studentName,
+                id: studentData.id || studentId,
+                type: 'student',
+                photo: studentData.photo || ''
+              };
+              sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+              
+              welcomeMessage.textContent = `Welcome, ${currentUser.name}!`;
+              studentNameDisplay.textContent = currentUser.name;
+              studentIdDisplay.textContent = currentUser.id;
+              if (currentUser.photo) {
+                studentPhotoDisplay.src = currentUser.photo;
+                studentPhotoDisplay.style.display = 'block';
+              } else {
+                studentPhotoDisplay.style.display = 'none';
+              }
+              loginPrompt.style.display = 'none';
+              studentLoginForm.style.display = 'none';
+              if (logoutBtn) logoutBtn.style.display = 'inline-block';
+              displayStudentAllocations(currentUser.id);
+            } catch (error) {
+              console.error('Error during student login/fetch:', error);
+              alert('Failed to retrieve student details. Please try again.');
+              studentPhotoDisplay.style.display = 'none';
+            }
+          } else {
+            alert('Please enter both Student Name and Student ID.');
+          }
+        });
+      }
+
+      // Handle logout button click
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          sessionStorage.removeItem('currentUser');
+          window.location.href = '/register'; // Redirect to register page
+        });
+      }
+
+      // Handle hall ticket button click
+      const hallTicketBtn = document.getElementById('hallTicketBtn');
+      if (hallTicketBtn) {
+        hallTicketBtn.addEventListener('click', async () => {
+          const currentUserString = sessionStorage.getItem('currentUser');
+          if (!currentUserString) {
+            alert('Please log in first');
+            return;
+          }
+
+          const currentUser = JSON.parse(currentUserString);
+          
+          try {
+            // Fetch student allocations
+            const response = await fetch(`${API_BASE_URL}/student_allocations`);
+            if (!response.ok) throw new Error('Failed to fetch allocations');
+
+            const allocations = await response.json();
+            const studentAllocations = allocations.filter(a => a.student_id === currentUser.id);
+
+            if (studentAllocations.length === 0) {
+              alert('No allocations found for your ID');
+              return;
+            }
+
+            // Generate hall tickets
+            const hallTicketsContent = document.getElementById('hallTicketsContent');
+            hallTicketsContent.innerHTML = '';
+
+            // Start building a single hall ticket
+            let allAllocationsHTML = '';
+            studentAllocations.forEach((allocation) => {
+                allAllocationsHTML += `
+                    <div style="border: 1px dashed #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px; background-color: #f8f8f8;">
+                        <div class="ticket-field">
+                            <div class="ticket-field-label">Subject:</div>
+                            <div class="ticket-field-value">${allocation.subject || '-'}</div>
+                        </div>
+                        <div class="ticket-field">
+                            <div class="ticket-field-label">Room/Hall:</div>
+                            <div class="ticket-field-value">${allocation.room_name || '-'} (Floor: ${allocation.room_floor || '-'})</div>
+                        </div>
+                        <div class="seat-number-box">
+                            Seat: ${allocation.seat_number || '-'};
+                        </div>
+                        <div class="ticket-field">
+                            <div class="ticket-field-label">Exam Date:</div>
+                            <div class="ticket-field-value">${new Date(allocation.exam_date).toLocaleDateString('en-IN') || '-'}</div>
+                        </div>
+                        <div class="ticket-field">
+                            <div class="ticket-field-label">Time:</div>
+                            <div class="ticket-field-value">${allocation.start_time || '-'} - ${allocation.end_time || '-'}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const ticketHTML = `
+                <div class="hall-ticket">
+                  <div class="ticket-header">
+                    <h2>HALL TICKET</h2>
+                    <p style="margin: 5px 0; font-size: 12px; color: #999;">For Student: ${currentUser.name || '-'} (ID: ${currentUser.id || '-'})</p>
+                  </div>
+
+                  ${currentUser.photo ? `<img src="${currentUser.photo}" alt="Student Photo" class="ticket-student-photo">` : ''}
+
+                  <div class="ticket-field">
+                    <div class="ticket-field-label">Student Name:</div>
+                    <div class="ticket-field-value">${currentUser.name || '-'}</div>
+                  </div>
+
+                  <div class="ticket-field">
+                    <div class="ticket-field-label">Student ID:</div>
+                    <div class="ticket-field-value">${currentUser.id || '-'}</div>
+                  </div>
+                  
+                  <h3>Your Exam Allocations:</h3>
+                  ${allAllocationsHTML}
+
+                  <div class="ticket-instructions">
+                    <h4>⚠️ Important Instructions:</h4>
+                    <ul>
+                      <li>Arrive 15 minutes before the scheduled time</li>
+                      <li>Bring valid ID proof and this hall ticket</li>
+                      <li>Find your seat number and report to the invigilator</li>
+                      <li>No bags or electronic devices allowed inside</li>
+                      <li>Follow all instructions given by exam center staff</li>
+                      <li>Maintain silence and discipline during the exam</li>
+                    </ul>
+                  </div>
+
+                  <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #999;">
+                    Generated on: ${new Date().toLocaleString('en-IN')}
+                  </p>
+                </div>
+              `;
+            hallTicketsContent.innerHTML = ticketHTML;
+
+            // Show modal
+            document.getElementById('hallTicketModal').classList.add('active');
+
+          } catch (error) {
+            console.error('Error generating hall tickets:', error);
+            alert('Error generating hall tickets. Please try again.');
+          }
+        });
+      }
+
+      // Handle Contact Us button click
+      if (contactUsBtn) {
+        contactUsBtn.addEventListener('click', () => {
+            openContactUsModal();
+        });
+      }
+
+      // Handle Contact Us form submission
+      const contactUsForm = document.getElementById('contactUsForm');
+      if (contactUsForm) {
+        contactUsForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+
+          const studentName = document.getElementById('contactStudentName').value;
+          const studentID = document.getElementById('contactStudentID').value;
+          const studentEmail = document.getElementById('contactStudentEmail').value;
+          const message = document.getElementById('contactMessage').value;
+
+          if (!studentName || !studentID || !studentEmail || !message) {
+            showMessage(studentInfoContainer, 'error', '⚠️ All fields are required for the contact form!');
+            return;
+          }
+
+          const contactData = {
+            student_name: studentName,
+            student_id: studentID,
+            student_email: studentEmail,
+            message: message,
+            timestamp: new Date().toISOString()
+          };
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/contact-submissions`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(contactData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+              showMessage(studentInfoContainer, 'success', `✅ Your message has been sent successfully!`);
+              contactUsForm.reset();
+              closeContactUsModal();
+            } else {
+              showMessage(studentInfoContainer, 'error', `❌ Failed to send your message. Error: ${result.message || 'Unknown error'}`);
+            }
+          } catch (error) {
+            console.error("Error sending contact form:", error);
+            showMessage(studentInfoContainer, 'error', 'An error occurred while sending your message. Please try again.');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
